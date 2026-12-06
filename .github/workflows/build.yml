@@ -1,0 +1,46 @@
+name: Build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build NoCheatPlus.jar
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: maven
+
+      # The poms depend on com.comphenix.protocol:ProtocolLib-API:4.3.0-SNAPSHOT, which
+      # used to be hosted on repo.dmulloy2.net (plain http, no longer available). Install
+      # a released ProtocolLib jar under those coordinates instead.
+      - name: Install ProtocolLib-API into the local Maven repository
+        run: |
+          curl -fsSL -o ProtocolLib.jar https://github.com/dmulloy2/ProtocolLib/releases/download/4.8.0/ProtocolLib.jar
+          mvn -B install:install-file \
+            -Dfile=ProtocolLib.jar \
+            -DgroupId=com.comphenix.protocol \
+            -DartifactId=ProtocolLib-API \
+            -Dversion=4.3.0-SNAPSHOT \
+            -Dpackaging=jar
+
+      - name: Build with Maven
+        run: mvn -B clean package
+
+      - name: Upload NoCheatPlus.jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: NoCheatPlus
+          path: target/NoCheatPlus.jar
+          if-no-files-found: error
