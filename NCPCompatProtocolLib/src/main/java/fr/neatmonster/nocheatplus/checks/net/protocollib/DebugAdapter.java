@@ -23,6 +23,7 @@ import com.comphenix.protocol.events.PacketEvent;
 
 import fr.neatmonster.nocheatplus.checks.CheckType;
 import fr.neatmonster.nocheatplus.players.DataManager;
+import fr.neatmonster.nocheatplus.players.IPlayerData;
 
 public class DebugAdapter extends BaseAdapter {
 
@@ -35,8 +36,16 @@ public class DebugAdapter extends BaseAdapter {
 
     @Override
     public void onPacketReceiving(PacketEvent event) {
+        // Temporary players (login / logout phase) don't support the Bukkit API.
+        if (isTemporaryPlayer(event)) {
+            return;
+        }
         final Player player = event.getPlayer();
-        if (DataManager.getPlayerDataSafe(player).isDebugActive(CheckType.NET)) {
+        if (player == null) {
+            return;
+        }
+        final IPlayerData pData = DataManager.getPlayerDataSafe(player);
+        if (pData != null && pData.isDebugActive(CheckType.NET)) {
             debug(player, "packet: " + event.getPacketType());
         }
     }

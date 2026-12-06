@@ -21,6 +21,7 @@ import com.comphenix.protocol.PacketType;
 import com.comphenix.protocol.events.ListenerOptions;
 import com.comphenix.protocol.events.ListenerPriority;
 import com.comphenix.protocol.events.PacketAdapter;
+import com.comphenix.protocol.events.PacketEvent;
 
 import fr.neatmonster.nocheatplus.NCPAPIProvider;
 import fr.neatmonster.nocheatplus.checks.CheckType;
@@ -62,6 +63,33 @@ public abstract class BaseAdapter extends PacketAdapter implements IDebugPlayer 
 
     public BaseAdapter(Plugin plugin, PacketType... types) {
         super(plugin, types);
+    }
+
+    /**
+     * Check if the event belongs to a temporary player (ProtocolLib's
+     * "temporary player" proxy, which is created for connections that have not
+     * fully logged in yet, or that have already left). Such players don't
+     * support most of the Bukkit API (getWorld, getLocation, getUniqueId,
+     * hasPermission, ... all throw UnsupportedOperationException), so all
+     * packet listeners must skip them.
+     *
+     * @param event
+     *            The packet event to check.
+     * @return true, if the event should be skipped (temporary player), false
+     *         otherwise.
+     */
+    protected static boolean isTemporaryPlayer(final PacketEvent event) {
+        try {
+            return event.isPlayerTemporary();
+        }
+        catch (NoSuchMethodError e) {
+            // Older ProtocolLib versions don't have isPlayerTemporary().
+            return false;
+        }
+        catch (Throwable t) {
+            // Never let this break packet handling.
+            return false;
+        }
     }
 
     @Override

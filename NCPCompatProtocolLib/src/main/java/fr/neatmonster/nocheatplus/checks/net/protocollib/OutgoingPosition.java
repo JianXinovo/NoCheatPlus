@@ -53,15 +53,27 @@ public class OutgoingPosition extends BaseAdapter {
 
     @Override
     public void onPacketSending(PacketEvent event) {
+        // Temporary players (login / logout phase) don't support the Bukkit API.
+        if (isTemporaryPlayer(event)) {
+            return;
+        }
         if (event.isCancelled()) {
             return;
         }
         final long time = System.currentTimeMillis();
         final Player player = event.getPlayer();
-        final IPlayerData pData = DataManager.getPlayerData(player);
+        if (player == null) {
+            counters.add(ProtocolLibComponent.idNullPlayer, 1);
+            return;
+        }
+        final IPlayerData pData = DataManager.getPlayerDataSafe(player);
+        if (pData == null) {
+            counters.add(ProtocolLibComponent.idNullPlayer, 1);
+            return;
+        }
         // TODO: In future multiple checks might use this (!)
         if (pData.isCheckActive(CheckType.NET_FLYINGFREQUENCY, player)) {
-            interpretPacket(player, event.getPacket(), time, 
+            interpretPacket(player, event.getPacket(), time,
                     pData.getGenericInstance(NetData.class),
                     pData.isDebugActive(CheckType.NET_FLYINGFREQUENCY));
         }

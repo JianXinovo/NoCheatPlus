@@ -57,6 +57,10 @@ public class KeepAliveAdapter extends BaseAdapter {
 
     @Override
     public void onPacketReceiving(final PacketEvent event) {
+        // Temporary players (login / logout phase) don't support the Bukkit API.
+        if (isTemporaryPlayer(event)) {
+            return;
+        }
         final long time =  System.currentTimeMillis();
         final Player player = event.getPlayer();
         if (player == null) {
@@ -66,6 +70,10 @@ public class KeepAliveAdapter extends BaseAdapter {
         }
         // Always update last received time.
         final IPlayerData pData = DataManager.getPlayerDataSafe(player);
+        if (pData == null) {
+            counters.add(ProtocolLibComponent.idNullPlayer, 1);
+            return;
+        }
         final NetData data = pData.getGenericInstance(NetData.class);
         data.lastKeepAliveTime = time;
         final NetConfig cc = pData.getGenericInstance(NetConfig.class);

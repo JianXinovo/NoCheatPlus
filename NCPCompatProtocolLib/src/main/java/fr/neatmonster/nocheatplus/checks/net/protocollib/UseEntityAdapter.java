@@ -123,13 +123,20 @@ public class UseEntityAdapter extends BaseAdapter {
 
     @Override
     public void onPacketReceiving(final PacketEvent event) {
+        // Temporary players (login / logout phase) don't support the Bukkit API.
+        if (isTemporaryPlayer(event)) {
+            return;
+        }
         final long time = System.currentTimeMillis();
         final Player player = event.getPlayer();
         if (player == null) {
             // TODO: Warn once?
             return;
         }
-        final IPlayerData pData = DataManager.getPlayerData(player);
+        final IPlayerData pData = DataManager.getPlayerDataSafe(player);
+        if (pData == null) {
+            return;
+        }
 
         final NetData data = pData.getGenericInstance(NetData.class);
         // Always set last received time.

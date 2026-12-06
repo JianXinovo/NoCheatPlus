@@ -68,6 +68,10 @@ public class CatchAllAdapter extends BaseAdapter {
 
     @Override
     public void onPacketReceiving(PacketEvent event) {
+        // Temporary players (login / logout phase) don't support the Bukkit API.
+        if (isTemporaryPlayer(event)) {
+            return;
+        }
         final Player player = event.getPlayer();
         if (player == null) {
             counters.add(ProtocolLibComponent.idNullPlayer, 1);

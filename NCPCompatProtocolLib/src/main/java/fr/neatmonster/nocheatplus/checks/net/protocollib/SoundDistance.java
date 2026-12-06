@@ -142,6 +142,10 @@ public class SoundDistance extends BaseAdapter {
 
     @Override
     public void onPacketSending(final PacketEvent event) {
+        // Temporary players (login / logout phase) don't support the Bukkit API.
+        if (isTemporaryPlayer(event)) {
+            return;
+        }
         final PacketContainer packetContainer = event.getPacket();
 
         // Compare sound effect name.
@@ -150,7 +154,14 @@ public class SoundDistance extends BaseAdapter {
         }
 
         final Player player = event.getPlayer();
-        final IPlayerData pData = DataManager.getPlayerData(player);
+        if (player == null) {
+            counters.add(ProtocolLibComponent.idNullPlayer, 1);
+            return;
+        }
+        final IPlayerData pData = DataManager.getPlayerDataSafe(player);
+        if (pData == null) {
+            return;
+        }
         if (!pData.isCheckActive(CheckType.NET_SOUNDDISTANCE, player)) {
             return;
         }
